@@ -1,0 +1,18 @@
+{
+  "Author": "Roxyz0501",
+  "Name": "Presence Ledger",
+  "InternalName": "PresenceLedger",
+  "AssemblyVersion": "1.0.0.0",
+  "DalamudApiLevel": 15,
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/Roxyz0501/PresenceLedger",
+  "IconUrl": "https://raw.githubusercontent.com/Roxyz0501/PresenceLedger/main/images/icon.png",
+  "Punchline": "See when your social contacts log in and out.",
+  "Description": "Local chat notifications and per-character observation times for free company, cross-world linkshell, linkshell and friend contacts. Open /presenceledger. Uses native FC events and available roster data.",
+  "Tags": [
+    "social",
+    "friends",
+    "linkshell",
+    "notifications"
+  ]
+}

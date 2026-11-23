@@ -1,0 +1,263 @@
+{
+  "Settings": [
+    "設定",
+    "Settings",
+    "Einstellungen",
+    "Paramètres",
+    "설정",
+    "设置",
+    "設定"
+  ],
+  "Language": [
+    "言語設定",
+    "Language settings",
+    "Spracheinstellungen",
+    "Langue",
+    "언어 설정",
+    "语言设置",
+    "語言設定"
+  ],
+  "Support": [
+    "支援",
+    "Support",
+    "Unterstützung",
+    "Soutien",
+    "후원",
+    "支持",
+    "支持"
+  ],
+  "LanguageHelp": [
+    "変更はすぐに画面に反映されます。",
+    "The selected language applies immediately.",
+    "Die Sprache wird sofort übernommen.",
+    "La langue choisie s’applique immédiatement.",
+    "선택한 언어가 즉시 적용됩니다.",
+    "所选语言立即生效。",
+    "所選語言立即生效。"
+  ],
+  "SupportHeading": [
+    "開発を支援",
+    "Support development",
+    "Entwicklung unterstützen",
+    "Soutenir le développement",
+    "개발 후원",
+    "支持开发",
+    "支持開發"
+  ],
+  "SupportBody": [
+    "支援は任意です。すべての機能を無料で利用できます。",
+    "Support is optional. All features are free.",
+    "Unterstützung ist freiwillig. Alle Funktionen sind kostenlos.",
+    "Le soutien est facultatif. Toutes les fonctions sont gratuites.",
+    "후원은 선택 사항입니다. 모든 기능은 무료입니다.",
+    "支持完全自愿。所有功能均免费。",
+    "支持完全自願。所有功能均免費。"
+  ],
+  "Recipient": [
+    "支援先: Roxyz0501",
+    "Recipient: Roxyz0501",
+    "Empfänger: Roxyz0501",
+    "Bénéficiaire : Roxyz0501",
+    "후원 대상: Roxyz0501",
+    "支持对象：Roxyz0501",
+    "支持對象：Roxyz0501"
+  ],
+  "SupportButton": [
+    "Ko-fiで支援する",
+    "Support on Ko-fi",
+    "Auf Ko-fi unterstützen",
+    "Soutenir sur Ko-fi",
+    "Ko-fi에서 후원",
+    "在 Ko-fi 上支持",
+    "在 Ko-fi 上支持"
+  ],
+  "Previous": [
+    "前へ",
+    "Previous",
+    "Zurück",
+    "Précédent",
+    "이전",
+    "上一页",
+    "上一頁"
+  ],
+  "Next": [
+    "次へ",
+    "Next",
+    "Weiter",
+    "Suivant",
+    "다음",
+    "下一页",
+    "下一頁"
+  ],
+  "ConfigRecovered": [
+    "設定の破損を検出し、正常なバックアップから復元しました。",
+    "Damaged settings were restored from a valid backup.",
+    "Beschädigte Einstellungen wurden aus einer gültigen Sicherung wiederhergestellt.",
+    "Les paramètres endommagés ont été restaurés depuis une sauvegarde valide.",
+    "손상된 설정을 정상 백업에서 복구했습니다.",
+    "已从有效备份恢复损坏的设置。",
+    "已從有效備份還原損壞的設定。"
+  ],
+  "ConfigDamaged": [
+    "設定を読み取れません。元ファイルを退避して初期設定を使用します。",
+    "Settings could not be read. The original file is preserved; defaults are used.",
+    "Einstellungen konnten nicht gelesen werden. Die Originaldatei bleibt erhalten; Standardwerte werden verwendet.",
+    "Les paramètres sont illisibles. Le fichier original est conservé ; les valeurs par défaut sont utilisées.",
+    "설정을 읽을 수 없습니다. 원본을 보존하고 기본값을 사용합니다.",
+    "无法读取设置。保留原始文件并使用默认值。",
+    "無法讀取設定。保留原始檔案並使用預設值。"
+  ],
+  "ConfigSaveFailed": [
+    "設定を保存できません。保存先の空き容量・アクセス権を確認してください。変更はメモリに保持しています。",
+    "Settings could not be saved. Check storage space and permissions. Changes remain in memory.",
+    "Einstellungen konnten nicht gespeichert werden. Speicherplatz und Zugriffsrechte prüfen. Änderungen bleiben im Speicher.",
+    "Impossible de sauvegarder. Vérifiez l’espace disque et les autorisations. Les modifications restent en mémoire.",
+    "설정을 저장하지 못했습니다. 공간과 권한을 확인하세요. 변경 사항은 메모리에 유지됩니다.",
+    "无法保存设置。请检查空间和权限。更改保留在内存中。",
+    "無法儲存設定。請檢查空間和權限。變更保留在記憶體中。"
+  ],
+  "ConfigSaveStopped": [
+    "保存が3回失敗したため自動保存を停止しました。原因を解消して「保存を再試行」を押してください。",
+    "Autosave stopped after three failures. Fix storage access and click Retry save.",
+    "Automatisches Speichern nach drei Fehlern gestoppt. Zugriff prüfen und Speichern wiederholen.",
+    "Sauvegarde automatique arrêtée après trois échecs. Corrigez l’accès puis réessayez.",
+    "3회 실패하여 자동 저장을 중지했습니다. 원인을 해결하고 저장 재시도를 누르세요.",
+    "保存失败三次后已停止自动保存。修复访问问题后重试。",
+    "儲存失敗三次後已停止自動儲存。修復存取問題後重試。"
+  ],
+  "RetrySave": [
+    "保存を再試行",
+    "Retry save",
+    "Speichern wiederholen",
+    "Réessayer la sauvegarde",
+    "저장 재시도",
+    "重试保存",
+    "重試儲存"
+  ],
+  "History": [
+    "確認履歴",
+    "Presence history",
+    "Anwesenheitsverlauf",
+    "Historique de présence",
+    "접속 기록",
+    "上下线记录",
+    "上下線紀錄"
+  ],
+  "FC": [
+    "FC",
+    "FC",
+    "FG",
+    "CL",
+    "자유부대",
+    "部队",
+    "部隊"
+  ],
+  "CWLS": [
+    "CWLS",
+    "CWLS",
+    "CWLS",
+    "LSIM",
+    "서버 초월 링크셸",
+    "跨界通讯贝",
+    "跨界通訊貝"
+  ],
+  "LS": [
+    "LS",
+    "LS",
+    "KK",
+    "LS",
+    "링크셸",
+    "通讯贝",
+    "通訊貝"
+  ],
+  "Friends": [
+    "フレンド",
+    "Friends",
+    "Freunde",
+    "Amis",
+    "친구",
+    "好友",
+    "好友"
+  ],
+  "Member": [
+    "メンバー",
+    "Member",
+    "Mitglied",
+    "Membre",
+    "멤버",
+    "成员",
+    "成員"
+  ],
+  "Login": [
+    "最終ログイン確認",
+    "Last login observed",
+    "Letzter beobachteter Login",
+    "Dernière connexion observée",
+    "마지막 접속 확인",
+    "最后确认上线",
+    "最後確認上線"
+  ],
+  "Logout": [
+    "最終ログアウト確認",
+    "Last logout observed",
+    "Letzter beobachteter Logout",
+    "Dernière déconnexion observée",
+    "마지막 종료 확인",
+    "最后确认下线",
+    "最後確認下線"
+  ],
+  "In": [
+    " がログインしました。",
+    " logged in.",
+    " hat sich eingeloggt.",
+    " vient de se connecter.",
+    " 님이 접속했습니다.",
+    " 已上线。",
+    " 已上線。"
+  ],
+  "Out": [
+    " がログアウトしました。",
+    " logged out.",
+    " hat sich ausgeloggt.",
+    " vient de se déconnecter.",
+    " 님이 접속을 종료했습니다.",
+    " 已下线。",
+    " 已下線。"
+  ],
+  "NoRows": [
+    "まだ変化を確認していません。",
+    "No changes observed yet.",
+    "Noch keine Änderung beobachtet.",
+    "Aucun changement observé.",
+    "아직 확인한 변경이 없습니다.",
+    "尚未观察到变化。",
+    "尚未觀察到變化。"
+  ],
+  "Hint": [
+    "チャットに通知する対象を選択してください。オフの対象も履歴に記録します。",
+    "Select which groups appear in chat. Muted groups still keep history.",
+    "Gruppen für Chatmeldungen auswählen. Der Verlauf erfasst auch stumme Gruppen.",
+    "Choisissez les groupes à afficher dans le chat. L’historique inclut les groupes silencieux.",
+    "채팅에 표시할 대상을 선택하세요. 알림을 꺼도 기록은 유지됩니다.",
+    "选择在聊天中通知的类别。关闭通知仍会记录。",
+    "選擇在聊天中通知的類別。關閉通知仍會記錄。"
+  ],
+  "Coverage": [
+    "時刻はこのキャラクターで変化を確認した端末の現地時刻です。CWLS・LS・フレンドはゲームが読み込んだ名簿の範囲で確認します。",
+    "Times are local to this device. CWLS, LS and friend changes are observed only in rosters loaded by the game.",
+    "Zeiten sind lokal. CWLS, KK und Freunde werden nur in vom Spiel geladenen Listen erfasst.",
+    "Heures locales. Seules les listes de LSIM, de LS et d’amis chargées par le jeu sont observées.",
+    "이 기기의 현지 시각입니다. 게임이 불러온 링크셸 및 친구 명단만 확인합니다.",
+    "显示本机时间。仅检查游戏已加载的跨界通讯贝、通讯贝和好友名单。",
+    "顯示本機時間。僅檢查遊戲已載入的跨界通訊貝、通訊貝和好友名單。"
+  ],
+  "Failed": [
+    "履歴の読み書きまたは名簿の確認に失敗しました。設定から再試行できます。",
+    "History or roster access failed. Retry in Settings.",
+    "Verlauf oder Liste nicht verfügbar. Unter Einstellungen erneut versuchen.",
+    "Échec d’accès à l’historique ou à la liste. Réessayez dans les paramètres.",
+    "기록 또는 명단 접근 실패. 설정에서 다시 시도하세요.",
+    "记录或名单访问失败。可在设置中重试。",
+    "紀錄或名單存取失敗。可在設定中重試。"
+  ]
+}
