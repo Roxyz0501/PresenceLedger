@@ -40,11 +40,12 @@ internal sealed class History(string directory, Action<Exception> report) : IDis
             catch (Exception ex) { if (++failures is 1 or 3) report(ex); }
         }
     }
-    public List<Ledger.Row> Page(ulong owner, Group group, int page)
+    public IReadOnlyList<Ledger.Row> Page(ulong owner, Group group, int page)
     {
         lock (gate)
         {
-            if (owner == 0 || !File.Exists(PathFor(owner)) || failures >= 3) return [];
+            if (owner == 0 || failures >= 3) return [];
+            if (!databases.ContainsKey(owner) && !File.Exists(PathFor(owner))) return [];
             try { return Open(owner).Page(group, page); }
             catch (Exception ex) { if (++failures is 1 or 3) report(ex); return []; }
         }

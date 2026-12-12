@@ -25,16 +25,18 @@ public sealed class Plugin : IDalamudPlugin
     private readonly LocalizedFonts fonts;
     private readonly StandardPluginInfo info = new();
     private readonly CancellationTokenRegistration shutdown;
-    private readonly Dictionary<Member, bool> previous = [];
-    private readonly Dictionary<(string, ushort, bool), List<Group>> notices = [];
-    private readonly Dictionary<(string, ushort), (bool Online, long Tick)> native = [];
+    private readonly Roster roster = new();
+    private readonly Notices notices = new();
     private readonly CommandInfo command;
     private long nextScan, nextFlush;
     private ulong owner;
-    private bool open, refresh = true;
+    private bool open, refresh = true, flushPending;
     private int page, scanFailures;
     private Group selected;
-    private List<Ledger.Row> rows = [];
+    private readonly List<HistoryLine> lines = new(30);
+    private bool hasNextPage, reloadAfterRecovery;
+    private TimeZoneInfo? displayZone;
+    private System.Globalization.CultureInfo? displayCulture;
     private readonly Dictionary<int, string> worlds = [];
     private static readonly Group[] groups = Enum.GetValues<Group>();
     public Plugin(IDalamudPluginInterface host, IChatGui chat, IClientState client, IPlayerState player,
@@ -65,7 +67,7 @@ public sealed class Plugin : IDalamudPlugin
     private void Reset()
     {
         history.Close(); config.Flush();
-        previous.Clear(); native.Clear(); notices.Clear(); rows.Clear();
+        roster.Clear(); notices.Clear(); lines.Clear();
         owner = 0; page = 0; refresh = true; nextScan = 0; scanFailures = 0;
     }
     private ulong CurrentOwner()
@@ -101,24 +103,27 @@ public sealed class Plugin : IDalamudPlugin
     private void ObserveFc(string name, ushort world, bool online)
     {
         if (name == player.CharacterName && world == player.HomeWorld.RowId) return;
-        var member = new Member(Group.FC, name, world);
-        if (previous.TryGetValue(member, out var old) && old == online) return;
-        previous[member] = online;
-        if (config.Value.Enabled[(int)Group.FC]) native[(name, world)] = (online, Environment.TickCount64);
-        Record(member, online);
+        if (notices.ObserveFc(name, world, online, config.Value.Enabled[(int)Group.FC], Environment.TickCount64))
+            Record(new Member(Group.FC, name, world), online);
     }
     private void Record(Member member, bool online)
     {
         history.Add(owner, new(member, online, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
-        refresh = true;
+        flushPending = true;
+        if (member.Group == selected) refresh = true;
     }
     private void Changed(Member member, bool online)
     {
         Record(member, online);
-        if (!config.Value.Enabled[(int)member.Group]) return;
-        var key = (member.Name, member.World, online);
-        if (!notices.TryGetValue(key, out var list)) notices[key] = list = [];
-        list.Add(member.Group);
+        if (config.Value.Enabled[(int)member.Group]) notices.Add(member, online);
+    }
+    private void PrintNotice(string name, ushort world, bool online, Sources sources)
+    {
+        var prefix = notices.Prefix(config.Value.Language, sources, Loc.Get);
+        var text = new Dalamud.Game.Text.SeStringHandling.SeStringBuilder().AddText(prefix)
+            .Add(new PlayerPayload(name, world)).AddText(name).Add(RawPayload.LinkTerminator)
+            .AddText(T(online ? "In" : "Out")).Build();
+        chat.Print(new XivChatEntry { Type = XivChatType.FreeCompanyLoginLogout, Message = text });
     }
     private void Update(IFramework _)
     {
@@ -133,21 +138,12 @@ public sealed class Plugin : IDalamudPlugin
         if (observer == 0 || scanFailures >= 3) return;
         try
         {
-            Roster.Sample(owner, previous, Changed);
-            foreach (var ((name, world, online), categories) in notices)
-            {
-                if (native.TryGetValue((name, world), out var fc) && fc.Online == online && now - fc.Tick <= 35000) continue;
-                var prefix = string.Join(" / ", categories.Select(g => T(g.ToString())));
-                var text = new Dalamud.Game.Text.SeStringHandling.SeStringBuilder().AddText("[" + prefix + "] ")
-                    .Add(new PlayerPayload(name, world)).AddText(name).Add(Dalamud.Game.Text.SeStringHandling.Payloads.RawPayload.LinkTerminator)
-                    .AddText(T(online ? "In" : "Out")).Build();
-                chat.Print(new XivChatEntry { Type = XivChatType.FreeCompanyLoginLogout, Message = text });
-            }
-            foreach (var key in native.Where(x => now - x.Value.Tick > 35000).Select(x => x.Key).ToArray()) native.Remove(key);
+            roster.Sample(owner, Changed);
+            notices.Send(now, PrintNotice);
             scanFailures = 0;
         }
         catch (Exception ex) { if (++scanFailures is 1 or 3) log.Error(ex, "Presence scan failed"); }
-        finally { notices.Clear(); history.Flush(); }
+        finally { notices.ClearPending(); history.Flush(); }
     }
     private void Draw()
     {
@@ -194,31 +190,47 @@ public sealed class Plugin : IDalamudPlugin
             if (ImGui.RadioButton(T(g.ToString()) + "###show" + g, selected == g)) { selected = g; page = 0; refresh = true; }
         }
         ImGui.TextWrapped(T("Coverage"));
-        if (refresh)
+        if (flushPending || refresh)
         {
             history.Flush();
-            rows = history.Page(owner, selected, page);
-            foreach (var row in rows)
-                if (!worlds.ContainsKey(row.World)) worlds[row.World] = data.GetExcelSheet<Lumina.Excel.Sheets.World>().GetRowOrDefault((uint)row.World)?.Name.ExtractText() ?? row.World.ToString();
+            flushPending = false;
+        }
+        if (refresh || (reloadAfterRecovery && !history.Unavailable) || !ReferenceEquals(displayZone, TimeZoneInfo.Local) ||
+            !ReferenceEquals(displayCulture, System.Globalization.CultureInfo.CurrentCulture))
+        {
+            var rows = history.Page(owner, selected, page);
+            lines.Clear();
+            hasNextPage = rows.Count > 30;
+            for (int i = 0; i < Math.Min(30, rows.Count); i++)
+            {
+                var row = rows[i];
+                if (!worlds.TryGetValue(row.World, out var world))
+                {
+                    world = data.GetExcelSheet<Lumina.Excel.Sheets.World>().GetRowOrDefault((uint)row.World)?.Name.ExtractText() ?? row.World.ToString();
+                    worlds.Add(row.World, world);
+                }
+                lines.Add(HistoryLine.From(row, world));
+            }
+            displayZone = TimeZoneInfo.Local;
+            displayCulture = System.Globalization.CultureInfo.CurrentCulture;
+            reloadAfterRecovery = history.Unavailable;
             refresh = false;
         }
         if (history.Unavailable) ImGui.TextWrapped(T("Failed"));
-        if (rows.Count == 0) { ImGui.TextWrapped(T("NoRows")); return; }
+        if (lines.Count == 0) { ImGui.TextWrapped(T("NoRows")); return; }
         if (ImGui.Button(T("Previous")) && page > 0) { page--; refresh = true; }
         ImGui.SameLine(); ImGui.TextUnformatted((page + 1).ToString()); ImGui.SameLine();
-        if (ImGui.Button(T("Next")) && rows.Count > 30) { page++; refresh = true; }
+        if (ImGui.Button(T("Next")) && hasNextPage) { page++; refresh = true; }
         if (!ImGui.BeginTable("observations", 3, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.Resizable)) return;
         ImGui.TableSetupColumn(T("Member")); ImGui.TableSetupColumn(T("Login")); ImGui.TableSetupColumn(T("Logout")); ImGui.TableHeadersRow();
-        for (int i = 0; i < Math.Min(30, rows.Count); i++)
+        foreach (var line in lines)
         {
-            var row = rows[i];
-            ImGui.TableNextRow(); ImGui.TableNextColumn(); ImGui.TextUnformatted(row.Name + " @ " + worlds[row.World]);
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(Format(row.Login));
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(Format(row.Logout));
+            ImGui.TableNextRow(); ImGui.TableNextColumn(); ImGui.TextUnformatted(line.Member);
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(line.Login);
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(line.Logout);
         }
         ImGui.EndTable();
     }
-    private static string Format(long time) => time == 0 ? "—" : DateTimeOffset.FromUnixTimeMilliseconds(time).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
     public void Dispose()
     {
         framework.Update -= Update; client.Logout -= Logout; chat.LogMessage -= OnLog; chat.ChatMessage -= OnChat;

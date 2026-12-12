@@ -49,6 +49,12 @@ internal sealed class LocalDatabase : IDisposable
         finally { sqlite3_finalize(statement); }
     }
     public void Execute(string sql, params object[] args) => Run(sql, args, null);
+    public long DataVersion()
+    {
+        long version = 0;
+        Run("PRAGMA data_version", [], statement => version = sqlite3_column_int64(statement, 0));
+        return version;
+    }
     public List<Ledger.Row> Page(string sql, params object[] args)
     {
         List<Ledger.Row> result = [];

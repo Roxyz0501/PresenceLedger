@@ -6,6 +6,7 @@ var dir = Path.Combine(Path.GetTempPath(), "PresenceLedger-" + Guid.NewGuid().To
 Directory.CreateDirectory(dir);
 try
 {
+    Regression.Run(Directory.CreateDirectory(Path.Combine(dir, "regression")).FullName);
     Dictionary<Member,bool> previous = [];
     Member a = new(Group.Friends,"First Last",1);
     var b = a with { World = 2 };
