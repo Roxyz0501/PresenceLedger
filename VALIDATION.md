@@ -1,3 +1,9 @@
+# Release 1.0.0.2
+
+The registered /presenceledger handler opens the window and ignores arguments. There are no subcommands or plugin dependencies. A headless native ImGui fixture used the production command definition, common renderers and locale resources. It switched across all seven languages, checked five tabs with Commands immediately after Settings, verified three table columns and distinct rendered descriptions, and clicked the copy symbol in each language. The private clipboard received exactly /presenceledger each time. The fixture used a default font and simulated tab content outside Commands. Live game rendering and system clipboard integration remain untested.
+
+All three common sources matched the canonical files byte for byte. Clean API 15 Release build and existing regression checks passed. All source manifest fields matched the packaged manifest, including both bilingual listing strings.
+
 # Release 1.0.0.1 · 2026-12-12
 
 Compared the published 1.0.0.0 source (12c426e) with the revised production routines in the same Windows x64 .NET 10 Release process. The local benchmark ran 100 warm-ups per variant, then 11 batches alternating the order of the two variants. Tiered compilation was disabled to prevent JIT transitions during sampling. Figures are medians per operation from Stopwatch and GC.GetAllocatedBytesForCurrentThread. They exclude plugin startup, game access, ImGui calls, chat payload construction and disk writes. Wall-clock timings varied with other work on the machine.

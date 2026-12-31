@@ -23,7 +23,12 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ConfigurationStore config;
     private readonly History history;
     private readonly LocalizedFonts fonts;
-    private readonly StandardPluginInfo info = new();
+    private const string OpenCommand = "/presenceledger";
+    private readonly StandardPluginCommands commandsTab = new(
+        new PluginCommand(OpenCommand, new InfoText(
+            "Open the Presence Ledger window.", "Presence Ledgerの画面を開きます。",
+            "Öffnet das Fenster von Presence Ledger.", "Ouvre la fenêtre de Presence Ledger.",
+            "Presence Ledger 창을 엽니다.", "打开 Presence Ledger 窗口。", "開啟 Presence Ledger 視窗。")));
     private readonly CancellationTokenRegistration shutdown;
     private readonly Roster roster = new();
     private readonly Notices notices = new();
@@ -47,10 +52,10 @@ public sealed class Plugin : IDalamudPlugin
         config = new(host.ConfigFile.FullName, (key, ex) => log.Warning(ex, "{Key}", key));
         var language = Loc.Resolve(config.Value.Language, client.ClientLanguage, host.UiLanguage);
         if (language != config.Value.Language) config.Edit(c => c.Language = language);
-        fonts = new(host.UiBuilder.FontAtlas, [Loc.InfoGlyphs]);
+        fonts = new(host.UiBuilder.FontAtlas, Loc.Codes.Select(commandsTab.GetFontText));
         history = new(host.GetPluginConfigDirectory(), ex => log.Error(ex, "Presence history unavailable"));
         command = new((_, _) => Open()) { HelpMessage = T("History") };
-        if (!commands.AddHandler("/presenceledger", command)) throw new InvalidOperationException("Command already registered");
+        if (!commands.AddHandler(OpenCommand, command)) throw new InvalidOperationException("Command already registered");
         host.UiBuilder.Draw += Draw;
         host.UiBuilder.OpenMainUi += Open;
         host.UiBuilder.OpenConfigUi += Open;
@@ -159,7 +164,9 @@ public sealed class Plugin : IDalamudPlugin
             }
             StandardPluginTabs.DrawStandardTrailingTabs(T("Settings"), "Settings", DrawSettings,
                 T("Language"), DrawLanguage, T("Support"), () => StandardPluginTabs.DrawSupportContent(T("SupportHeading"),
-                T("SupportBody"), T("Recipient"), T("SupportButton")), StandardPluginInfo.Title(config.Value.Language!), () => info.Draw(host, config.Value.Language!));
+                T("SupportBody"), T("Recipient"), T("SupportButton")),
+                commandsLabel: StandardPluginCommands.Title(config.Value.Language!),
+                drawCommands: () => commandsTab.Draw(config.Value.Language!));
             ImGui.EndTabBar();
         }
         ImGui.End();
@@ -235,7 +242,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         framework.Update -= Update; client.Logout -= Logout; chat.LogMessage -= OnLog; chat.ChatMessage -= OnChat;
         host.UiBuilder.Draw -= Draw; host.UiBuilder.OpenMainUi -= Open; host.UiBuilder.OpenConfigUi -= Open;
-        commands.RemoveHandler("/presenceledger"); shutdown.Dispose();
+        commands.RemoveHandler(OpenCommand); shutdown.Dispose();
         history.Dispose(); config.Dispose(); fonts.Dispose();
     }
 }
